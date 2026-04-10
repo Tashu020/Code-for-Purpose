@@ -1,23 +1,45 @@
-import logo from './logo.svg';
-import './App.css';
+import { useState } from "react";
+import UploadBox from "./components/UploadBox";
+import QueryInput from "./components/QueryInput";
+import InsightCard from "./components/InsightCard";
+
+import { detectIntent } from "./utils/intentRouter";
+import { extractEntities } from "./utils/entityExtractor";
+import { explainApplicant } from "./utils/dataEngine";
+import { generateExplanation } from "./utils/responseGenerator";
 
 function App() {
+  const [data, setData] = useState([]);
+  const [answer, setAnswer] = useState("");
+
+  const handleAsk = (question) => {
+    const intent = detectIntent(question);
+    const entities = extractEntities(question);
+
+    if (intent === "EXPLAIN") {
+      const result = explainApplicant(data, entities.applicantId);
+
+      if (!result) {
+        setAnswer("Applicant not found");
+        return;
+      }
+
+      const text = generateExplanation(result);
+      setAnswer(text);
+    } else {
+      setAnswer("Ask a why question");
+    }
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div style={{ padding: "40px" }}>
+      <h1>Credit Risk Q&A</h1>
+
+      <UploadBox setData={setData} />
+
+      <QueryInput onAsk={handleAsk} />
+
+      <InsightCard answer={answer} />
     </div>
   );
 }
