@@ -1,0 +1,5 @@
+If credit score is below 600, applicant is high risk.
+If debt-to-income ratio exceeds 50%, rejection is likely.
+If employment is unemployed, rejection risk is very high.
+If loan amount exceeds 5 times annual income, additional review is required.
+Applicants with previous defaults must be manually reviewed.
