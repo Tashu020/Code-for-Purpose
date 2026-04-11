@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import UploadBox from "./components/UploadBox";
 import QueryInput from "./components/QueryInput";
@@ -81,6 +82,4 @@ function App() {
       </main>
     </div>
   );
-}
-
 export default App;

@@ -121,8 +121,3 @@ export default function CustomerView() {
           <div className="source-badge" style={{ marginTop: 10 }}>
             Source: risk_policy.txt + loans.csv
           </div>
-        </div>
-      )}
-    </div>
-  );
-}
