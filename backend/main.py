@@ -22,23 +22,29 @@ class CustomerRequest(BaseModel):
 
 @app.post("/explain")
 def explain(body: CustomerRequest):
-    risk = compute_risk_score(body.income, body.debt, body.credit_score)
-    approval = compute_approval_chance(body.income, body.debt, body.credit_score)
+    risk = compute_risk_score(
+        body.income,
+        body.debt,
+        body.credit_score
+    )
 
-    prompt = f"""
-Customer income: {body.income}
-Customer debt: {body.debt}
-Customer credit score: {body.credit_score}
-Risk score: {risk}
-Approval chance: {approval}
+    approval = compute_approval_chance(
+        body.income,
+        body.debt,
+        body.credit_score
+    )
 
-Explain in simple English:
-- Why this person may be rejected
-- Biggest problem
-- How they can improve
+    applicant_data = f"""
+Income: {body.income}
+Debt: {body.debt}
+Credit Score: {body.credit_score}
+Risk Score: {risk}
+Approval Chance: {approval}
 """
 
-    answer = ask_groq(prompt)
+    question = "Why might this customer be rejected for a loan and how can they improve?"
+
+    answer = ask_groq(question, applicant_data)
 
     return {
         "risk_score": risk,
