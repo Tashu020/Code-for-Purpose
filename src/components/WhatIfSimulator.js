@@ -36,7 +36,8 @@ export default function WhatIfSimulator() {
           <div className="slider-row">
             <div className="slider-label">
               <span>Annual income</span>
-              <span>£{income.toLocaleString()}</span>
+              <span>{income.toLocaleString()}</span>
+
             </div>
             <input type="range" min="10000" max="150000" step="1000"
               value={income} onChange={(e) => setIncome(Number(e.target.value))} />
@@ -44,7 +45,7 @@ export default function WhatIfSimulator() {
           <div className="slider-row">
             <div className="slider-label">
               <span>Total debt</span>
-              <span>£{debt.toLocaleString()}</span>
+              <span>{debt.toLocaleString()}</span>
             </div>
             <input type="range" min="0" max="100000" step="500"
               value={debt} onChange={(e) => setDebt(Number(e.target.value))} />
