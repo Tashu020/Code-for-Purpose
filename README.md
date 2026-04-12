@@ -48,5 +48,73 @@ See the section about [running tests](https://facebook.github.io/create-react-ap
 1. Git & GitHub (version control)
 2. Visual Studio Code (development environment)
 
+### How to use it 
+## How to Use
+
+### Customer Dashboard
+
+1. Select **Customer** from the home screen.
+2. Enter:
+
+   * Annual Income
+   * Total Debt
+   * Credit Score
+   * Loan Amount
+   * Employment Type
+   * Loan Purpose
+3. Click **Run Analysis + Generate Report**
+4. The system will display:
+
+   * Approval Chance
+   * DTI Ratio
+   * Final Decision
+   * Rejection / approval reasons
+
+Example:
+
+* Income = 35000
+* Debt = 18000
+* Credit Score = 580
+
+Result:
+
+* Approval Chance = 35%
+* Decision = Likely Rejected
+
+---
+
+### Credit Officer Dashboard
+
+1. Select **Officer** from the home screen.
+2. Use either of the following options:
+
+#### Option 1: Upload CSV
+
+* Upload a CSV file such as `loans.csv`
+* Then ask questions like:
+
+  * Why are rejections rising?
+  * Which region has highest risk?
+  * Compare approval rates
+
+#### Option 2: Ask Without Uploading
+
+* Directly type a question in the AI Assistant section.
+* Example questions:
+
+  * What is the minimum credit score?
+  * What DTI ratio is considered risky?
+
+The system will answer using the embedded risk-policy documents.
+
+### CSV Format:
+
+
+The uploaded CSV should contain columns such as:
+
+applicant_id, income, debt, credit_score, region, status
+
+
+
 
 
