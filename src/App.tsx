@@ -11,7 +11,8 @@ import RiskHeatmap from "./components/RiskHeatmap";
 import WhatIfSimulator from "./components/WhatIfSimulator";
 import CustomerView from "./components/CustomerView";
 import ChartCard from "./components/ChartCard";
-
+import RiskModels from "./pages/RiskModels";
+import Ledger from "./pages/Ledger";
 import {
   detectIntent,
 } from "./utils/intentRouter";
@@ -189,32 +190,10 @@ export default function App() {
                 </div>
               }
             />
-
             {/* RISK */}
-            <Route
-              path="/risk"
-              element={
-                <div className="p-5">
-                  <h1 className="text-xl font-bold">Risk Models</h1>
-                  <p className="text-sm text-gray-400">
-                    Model explanation and feature importance
-                  </p>
-                </div>
-              }
-            />
-
+            <Route path="/risk" element={<RiskModels />} />
             {/* LEDGER */}
-            <Route
-              path="/ledger"
-              element={
-                <div className="p-5">
-                  <h1 className="text-xl font-bold">Ledger</h1>
-                  <p className="text-sm text-gray-400">
-                    Historical loan decisions will appear here
-                  </p>
-                </div>
-              }
-            />
+            <Route path="/ledger" element={<Ledger />} />
           </Routes>
         </main>
       </div>
