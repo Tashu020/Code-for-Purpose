@@ -12,7 +12,8 @@ export default function OfficerView() {
     setLoading(true);
     setAnswer("");
     try {
-      const response = await fetch("http://localhost:8000/query", {
+      const apiUrl = process.env.REACT_APP_API_URL || "http://localhost:8000";
+      const response = await fetch(`${apiUrl}/query`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
