@@ -71,7 +71,7 @@ On Mac/Linux:
 
 #### 6. Run backend server
 
-- python uvicorn main:app --reload
+- python -m uvicorn main:app --reload
 
 ### Frontend Setup
 #### 1. Go to project root
