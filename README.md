@@ -51,25 +51,23 @@ On Mac/Linux:
 
 #### 5. Setup Environment Variables (Groq API)
 
-- Go to the Groq Console:
+1. Go to the Groq Console:
 
-https://console.groq.com
+    https://console.groq.com
 
-- Sign up / log in
-- Navigate to:
+2. Sign up / log in
+3. Navigate to:
 
-API Keys -> Create API Key
+    API Keys -> Create API Key
 
-- Copy your API key
+4. Copy your API key (It will look something like this :gsk_xxxxxxxxxxxxxxxxxxxxx)
 
-(It will look something like this :gsk_xxxxxxxxxxxxxxxxxxxxx)
+5. Inside the backend/ folder, create a file named: .env
+6. Open .env and add:
 
-- Inside the backend/ folder, create a file named: .env
-- Open .env and add:
+    GROQ_API_KEY=your_groq_api_key_here
 
-GROQ_API_KEY=your_groq_api_key_here
-
-- Replace "your_groq_api_key_here" with the key you copied
+7. Replace "your_groq_api_key_here" with the key you copied
 
 #### 6. Run backend server
 
