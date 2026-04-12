@@ -27,44 +27,44 @@ Make sure you have installed:
 
 ### Backend Setup
 
-1. Navigate to backend folder
+#### 1. Navigate to backend folder
 
-cd backend
+- cd backend
 
-2. Create virtual environment
+#### 2. Create virtual environment
 
-python -m venv venv
+- python -m venv venv
 
-3. Activate virtual environment
+#### 3. Activate virtual environment
 
 * On Windows:
 
- venv\Scripts\activate
+ - venv\Scripts\activate
 
 * On Mac/Linux:
 
-source venv/bin/activate
+- source venv/bin/activate
 
-4. Install dependencies
+#### 4. Install dependencies
 
-pip install -r requirements.txt
+- pip install -r requirements.txt
 
-5. Run backend server
+#### 5. Run backend server
 
-python uvicorn main:app --reload
+- python uvicorn main:app --reload
 
 ### Frontend Setup
-1. Go to project root
+#### 1. Go to project root
 
-cd ..
+- cd ..
 
-2. Install dependencies
+#### 2. Install dependencies
 
-npm install
+- npm install
 
-3. Start frontend
+#### 3. Start frontend
 
-npm start
+- npm start
 
 ## Tech stack
 
