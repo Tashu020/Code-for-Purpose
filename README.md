@@ -26,22 +26,29 @@ Make sure you have installed:
 * pip (Python package manager)
 
 ### Backend Setup
+
 1. Navigate to backend folder
 
 cd backend
+
 2. Create virtual environment
 
 python -m venv venv
+
 3. Activate virtual environment
+
 * On Windows:
 
  venv\Scripts\activate
+
 * On Mac/Linux:
 
 source venv/bin/activate
+
 4. Install dependencies
 
 pip install -r requirements.txt
+
 5. Run backend server
 
 python uvicorn main:app --reload
@@ -50,12 +57,15 @@ python uvicorn main:app --reload
 1. Go to project root
 
 cd ..
+
 2. Install dependencies
 
 npm install
+
 3. Start frontend
 
 npm start
+
 ## Tech stack
 
 ### Programming Languages
