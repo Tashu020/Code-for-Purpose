@@ -16,6 +16,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+print("[STARTUP] Initializing Credit Risk Backend...")
+
+@app.get("/")
+def health_check():
+    return {"status": "ok", "message": "Credit Risk Q&A Backend is active"}
+
 @app.middleware("http")
 async def log_requests(request, call_next):
     print(f"[LOG] {request.method} {request.url.path}")
