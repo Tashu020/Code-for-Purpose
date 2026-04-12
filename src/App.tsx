@@ -12,7 +12,7 @@ import { detectIntent } from "./utils/intentRouter";
 import { extractEntities } from "./utils/entityExtractor";
 import { explainApplicant, getSummary, getRegionBreakdown, getAnomalies } from "./utils/dataEngine";
 import { generateResponse } from "./utils/responseGenerator";
-import "./index.css";
+
 
 const LIVE_FEED = [
   { time: "14:22:01", msg: "HANDSHAKE_INITIATED: NODE_772",         color: "text-[#d0bcff]", warn: false },
