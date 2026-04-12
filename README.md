@@ -37,11 +37,11 @@ Make sure you have installed:
 
 #### 3. Activate virtual environment
 
-* On Windows:
+On Windows:
 
  - venv\Scripts\activate
 
-* On Mac/Linux:
+On Mac/Linux:
 
 - source venv/bin/activate
 
