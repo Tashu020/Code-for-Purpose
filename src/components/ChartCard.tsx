@@ -1,14 +1,18 @@
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 
 interface RegionData { total: number; approved: number; rejected: number; rejectionRate: number; }
 
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-[#0e0e0e] border border-[#353535] px-3 py-2 font-mono text-[10px]">
-      <p className="text-[#d0bcff] mb-1">{label}</p>
+    <div className="rounded-xl px-3 py-2"
+      style={{ background: "var(--surface-3)", border: "1px solid var(--border)", fontFamily: "var(--mono)", fontSize: 11 }}>
+      <p style={{ color: "var(--text-primary)", fontWeight: 600, marginBottom: 6 }}>{label}</p>
       {payload.map((p: any) => (
-        <p key={p.name} style={{ color: p.fill }}>{p.name}: {p.value}</p>
+        <div key={p.name} className="flex items-center gap-2" style={{ color: p.fill }}>
+          <span style={{ width: 8, height: 8, borderRadius: 2, background: p.fill, display: "inline-block" }} />
+          {p.name}: {p.value}
+        </div>
       ))}
     </div>
   );
@@ -16,22 +20,28 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 
 export default function ChartCard({ regions }: { regions: Record<string, RegionData> }) {
   if (!regions || Object.keys(regions).length === 0) return null;
-  const data = Object.entries(regions).map(([name, d]) => ({ name, Approved: d.approved, Rejected: d.rejected, rate: d.rejectionRate }));
+  const data = Object.entries(regions).map(([name, d]) => ({
+    name, Approved: d.approved, Rejected: d.rejected,
+  }));
 
   return (
-    <div className="bg-[#0e0e0e] border border-[#353535] p-4">
+    <div className="panel p-5">
       <div className="flex items-center justify-between mb-4">
-        <span className="font-headline font-bold text-xs text-[#8b5cf6] tracking-widest uppercase">Approval vs Rejection by Region</span>
-        <span className="font-mono text-[9px] text-[#494454] border border-[#353535] px-2 py-0.5">REGIONAL ANALYSIS</span>
+        <div className="section-label">Approval vs Rejection by Region</div>
+        <span className="tag tag-muted">Regional Analysis</span>
       </div>
-      <div className="h-48">
+      <div style={{ height: 180 }}>
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} barSize={20} barGap={2}>
-            <XAxis dataKey="name" tick={{ fontFamily:"'JetBrains Mono'", fontSize:10, fill:"#494454" }} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fontFamily:"'JetBrains Mono'", fontSize:9, fill:"#494454" }} axisLine={false} tickLine={false} />
-            <Tooltip content={<CustomTooltip />} cursor={{ fill:"rgba(139,92,246,0.05)" }} />
-            <Bar dataKey="Approved" fill="#6ee7b7" radius={0} />
-            <Bar dataKey="Rejected" fill="#ffb4ab" radius={0} />
+          <BarChart data={data} barSize={18} barGap={4}>
+            <XAxis dataKey="name"
+              tick={{ fontFamily: "var(--mono)", fontSize: 10, fill: "var(--text-muted)" }}
+              axisLine={false} tickLine={false} />
+            <YAxis
+              tick={{ fontFamily: "var(--mono)", fontSize: 9, fill: "var(--text-muted)" }}
+              axisLine={false} tickLine={false} />
+            <Tooltip content={<CustomTooltip />} cursor={{ fill: "rgba(124,106,247,0.05)", radius: 6 }} />
+            <Bar dataKey="Approved" fill="var(--green)" radius={[4,4,0,0]} />
+            <Bar dataKey="Rejected" fill="var(--red)"   radius={[4,4,0,0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>

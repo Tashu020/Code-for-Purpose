@@ -1,39 +1,48 @@
 interface RegionData { total: number; approved: number; rejected: number; rejectionRate: number; }
 
 function riskClass(rate: number) {
-  if (rate >= 60) return { border: "border-[#ffb4ab]", text: "text-[#ffb4ab]", bg: "bg-[#ffb4ab]/5", tag: "CRITICAL" };
-  if (rate >= 45) return { border: "border-[#ffb95f]", text: "text-[#ffb95f]", bg: "bg-[#ffb95f]/5", tag: "WARNING" };
-  return { border: "border-[#6ee7b7]", text: "text-[#6ee7b7]", bg: "bg-[#6ee7b7]/5", tag: "NOMINAL" };
+  if (rate >= 60) return { color: "var(--red)",   bg: "rgba(244,117,107,0.07)", border: "rgba(244,117,107,0.2)", tag: "Critical" };
+  if (rate >= 45) return { color: "var(--gold)",  bg: "rgba(232,184,109,0.07)", border: "rgba(232,184,109,0.2)", tag: "Warning"  };
+  return               { color: "var(--green)", bg: "rgba(93,216,163,0.07)",   border: "rgba(93,216,163,0.2)",  tag: "Nominal"  };
 }
 
 export default function RiskHeatmap({ regions }: { regions: Record<string, RegionData> }) {
   if (!regions || Object.keys(regions).length === 0) return null;
 
   return (
-    <div className="bg-[#0e0e0e] border border-[#353535] p-4">
+    <div className="panel p-5">
       <div className="flex items-center justify-between mb-4">
-        <span className="font-headline font-bold text-xs text-[#8b5cf6] tracking-widest uppercase">Regional Risk Map</span>
-        <div className="flex items-center gap-4 font-mono text-[9px] text-[#494454]">
-          <span><span className="text-[#6ee7b7]">■</span> Nominal &lt;45%</span>
-          <span><span className="text-[#ffb95f]">■</span> Warning 45–60%</span>
-          <span><span className="text-[#ffb4ab]">■</span> Critical &gt;60%</span>
+        <div className="section-label">Regional Risk Map</div>
+        <div className="flex items-center gap-3" style={{ fontFamily: "var(--mono)", fontSize: 10, color: "var(--text-muted)" }}>
+          <span><span style={{ color: "var(--green)" }}>■</span> Nominal</span>
+          <span><span style={{ color: "var(--gold)"  }}>■</span> Warning</span>
+          <span><span style={{ color: "var(--red)"   }}>■</span> Critical</span>
         </div>
       </div>
       <div className="grid grid-cols-5 gap-2">
         {Object.entries(regions).map(([name, d]) => {
           const c = riskClass(d.rejectionRate);
           return (
-            <div key={name} className={`${c.bg} border ${c.border} p-3 flex flex-col gap-2`}>
-              <span className={`font-mono text-[9px] tracking-widest uppercase ${c.text}`}>{name}</span>
-              <span className={`font-headline font-black text-3xl tracking-tighter ${c.text}`}>
-                {d.rejectionRate}<span className="text-sm font-mono">%</span>
+            <div key={name} className="p-3 rounded-xl flex flex-col gap-2"
+              style={{
+                background: c.bg, border: `1px solid ${c.border}`,
+                cursor: "default", transition: "transform 0.15s ease"
+              }}
+              onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1.03)"; }}
+              onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1)"; }}>
+              <span className="section-label" style={{ color: c.color }}>{name}</span>
+              <span style={{ fontFamily: "var(--display)", fontSize: 26, fontWeight: 700, letterSpacing: "-0.03em", color: c.color, lineHeight: 1 }}>
+                {d.rejectionRate}<span style={{ fontSize: 13 }}>%</span>
               </span>
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[8px] text-[#494454]">REJECTION</span>
-                <span className={`font-mono text-[8px] ${c.text}`}>{c.tag}</span>
+                <span className="section-label">Rejection</span>
+                <span className="tag" style={{
+                  background: `${c.color}18`, color: c.color,
+                  border: `1px solid ${c.color}33`, fontFamily: "var(--mono)", fontSize: 9
+                }}>{c.tag}</span>
               </div>
-              <div className="w-full h-[2px] bg-[#353535]">
-                <div className={`h-full`} style={{ width:`${d.rejectionRate}%`, background: c.text.replace("text-[","").replace("]","") }} />
+              <div className="w-full rounded-full" style={{ height: 2, background: "var(--surface-4)" }}>
+                <div className="h-full rounded-full" style={{ width: `${d.rejectionRate}%`, background: c.color }} />
               </div>
             </div>
           );

@@ -1,25 +1,30 @@
 export default function InsightCard({ answer, loading }: { answer: string; loading: boolean }) {
   return (
-    <div className="bg-black border border-[#d0bcff]/20 p-4 font-mono relative min-h-[120px]">
-      <div className="absolute top-2 right-3 text-[9px] text-[#d0bcff] opacity-30 tracking-widest">INTEL_OUTPUT</div>
+    <div className="panel p-5" style={{ minHeight: 110 }}>
+      <div className="flex items-center justify-between mb-3">
+        <div className="section-label">Analysis Output</div>
+        <span className="tag tag-muted" style={{ fontSize: 9 }}>loans.csv · fca_policy</span>
+      </div>
 
       {loading ? (
-        <div className="flex items-center gap-2 mt-2">
-          <span className="text-[#8b5cf6] text-sm">{">"}</span>
-          <span className="text-[#cbc3d7] text-xs">Analyzing dataset<span className="blink">█</span></span>
+        <div className="flex items-center gap-3">
+          <span className="spin rounded-full border-2 inline-block"
+            style={{ width: 14, height: 14, borderColor: "var(--surface-4)", borderTopColor: "var(--accent)", flexShrink: 0 }} />
+          <span style={{ fontSize: 13, color: "var(--text-secondary)" }}>
+            Analyzing dataset<span className="blink">█</span>
+          </span>
         </div>
       ) : answer ? (
-        <div className="mt-2">
-          <pre className="text-[11px] text-[#cbc3d7] whitespace-pre-wrap leading-relaxed font-mono">{answer}</pre>
-          <div className="mt-3 pt-2 border-t border-[#1b1b1b] text-[9px] text-[#494454] tracking-widest">
-            ▮ SOURCE: loans.csv · risk_policy.txt · fca_consumer_duty.pdf
-          </div>
+        <div className="fade-up">
+          <pre style={{
+            fontFamily: "var(--mono)", fontSize: 12, color: "var(--text-secondary)",
+            lineHeight: 1.7, whiteSpace: "pre-wrap", fontWeight: 400
+          }}>{answer}</pre>
         </div>
       ) : (
-        <div className="flex items-center gap-2 mt-2">
-          <span className="text-[#8b5cf6] text-sm">{">"}</span>
-          <span className="text-[#353535] text-xs">Awaiting query input<span className="blink">█</span></span>
-        </div>
+        <p style={{ fontSize: 13, color: "var(--text-muted)" }}>
+          Awaiting query input<span className="blink" style={{ color: "var(--accent)" }}>█</span>
+        </p>
       )}
     </div>
   );

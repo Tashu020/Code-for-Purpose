@@ -9,7 +9,10 @@ function calcApproval(income: number, debt: number, credit: number) {
 }
 
 export default function CustomerView() {
-  const [form, setForm] = useState({ income: 35000, debt: 18000, credit: 580, loan: 100000, employment: "Salaried", purpose: "Home" });
+  const [form, setForm] = useState({
+    income: 35000, debt: 18000, credit: 580, loan: 100000,
+    employment: "Salaried", purpose: "Home",
+  });
   const [result, setResult] = useState<null | { chance: number; dti: number; reasons: string[] }>(null);
   const upd = (k: string, v: string | number) => setForm(f => ({ ...f, [k]: v }));
 
@@ -17,7 +20,7 @@ export default function CustomerView() {
     const dti = Math.round((form.debt / form.income) * 100);
     const chance = calcApproval(form.income, form.debt, form.credit);
     const reasons: string[] = [];
-    if (form.credit < 600) reasons.push(`Credit score ${form.credit} below minimum threshold of 600`);
+    if (form.credit < 600) reasons.push(`Credit score ${form.credit} is below the minimum threshold of 600`);
     if (dti > 50) reasons.push(`Debt-to-income ratio of ${dti}% exceeds the 50% limit`);
     if (form.loan > form.income * 5) reasons.push(`Loan is ${(form.loan / form.income).toFixed(1)}× your annual income`);
     if (form.employment === "Unemployed") reasons.push("Employment status: Unemployed — high risk classification");
@@ -25,86 +28,95 @@ export default function CustomerView() {
   };
 
   const chance = result?.chance ?? 0;
-  const cc = chance >= 60 ? "text-[#6ee7b7] border-[#6ee7b7]" : chance >= 40 ? "text-[#ffb95f] border-[#ffb95f]" : "text-[#ffb4ab] border-[#ffb4ab]";
-  const verdict = chance >= 60 ? "LIKELY APPROVED" : chance >= 40 ? "BORDERLINE REVIEW" : "LIKELY REJECTED";
-
-  const inputCls = "w-full bg-[#0e0e0e] border border-[#353535] px-3 py-2 font-mono text-xs text-[#e2e2e2] outline-none focus:border-[#8b5cf6] transition-none placeholder:text-[#353535]";
-  const labelCls = "font-mono text-[9px] text-[#494454] tracking-widest uppercase mb-1 block";
+  const resultColor = chance >= 60 ? "var(--green)" : chance >= 40 ? "var(--gold)" : "var(--red)";
+  const verdict = chance >= 60 ? "Likely Approved" : chance >= 40 ? "Borderline Review" : "Likely Rejected";
 
   return (
-    <div className="flex flex-col gap-4 h-full overflow-y-auto no-scroll pb-4">
+    <div className="flex flex-col gap-4">
+
       {/* Header */}
-      <div className="bg-[#0e0e0e] border-l-4 border-[#8b5cf6] px-4 py-3">
-        <h2 className="font-headline font-black text-lg tracking-tighter text-white uppercase">Applicant Decision Explainer</h2>
-        <p className="font-mono text-[10px] text-[#494454] mt-1">Enter applicant profile to generate plain-English risk assessment + FCA-compliant explanation</p>
+      <div className="panel p-5" style={{ borderLeft: "3px solid var(--accent)" }}>
+        <h2 style={{ fontFamily: "var(--display)", fontSize: 18, fontWeight: 700, letterSpacing: "-0.02em", color: "var(--text-primary)", marginBottom: 4 }}>
+          Applicant Decision Explainer
+        </h2>
+        <p style={{ fontSize: 12, color: "var(--text-muted)" }}>
+          Enter applicant profile to generate a risk assessment with FCA-compliant explanation
+        </p>
       </div>
 
       {/* Form */}
-      <div className="bg-[#0e0e0e] border border-[#353535] p-4">
-        <div className="grid grid-cols-2 gap-4 mb-4">
+      <div className="panel p-5">
+        <div className="grid grid-cols-2 gap-4 mb-5">
           {[
-            { label: "Annual income (£)", field: "income" },
-            { label: "Total debt (£)", field: "debt" },
-            { label: "Credit score", field: "credit" },
-            { label: "Loan amount (£)", field: "loan" },
-          ].map(({ label, field }) => (
+            { label: "Annual Income",  field: "income", placeholder: "35000"  },
+            { label: "Total Debt",     field: "debt",   placeholder: "18000"  },
+            { label: "Credit Score",   field: "credit", placeholder: "580"    },
+            { label: "Loan Amount",    field: "loan",   placeholder: "100000" },
+          ].map(({ label, field, placeholder }) => (
             <div key={field}>
-              <label className={labelCls}>{label}</label>
-              <input type="number" value={(form as any)[field]} onChange={e => upd(field, Number(e.target.value))} className={inputCls} />
+              <label className="section-label" style={{ display: "block", marginBottom: 6 }}>{label}</label>
+              <input type="number" value={(form as any)[field]} placeholder={placeholder}
+                onChange={e => upd(field, Number(e.target.value))} className="input-field" />
             </div>
           ))}
           <div>
-            <label className={labelCls}>Employment</label>
-            <select value={form.employment} onChange={e => upd("employment", e.target.value)} className={inputCls}>
+            <label className="section-label" style={{ display: "block", marginBottom: 6 }}>Employment</label>
+            <select value={form.employment} onChange={e => upd("employment", e.target.value)} className="input-field">
               {["Salaried","Self-employed","Part-time","Unemployed"].map(o => <option key={o}>{o}</option>)}
             </select>
           </div>
           <div>
-            <label className={labelCls}>Loan purpose</label>
-            <select value={form.purpose} onChange={e => upd("purpose", e.target.value)} className={inputCls}>
+            <label className="section-label" style={{ display: "block", marginBottom: 6 }}>Loan Purpose</label>
+            <select value={form.purpose} onChange={e => upd("purpose", e.target.value)} className="input-field">
               {["Home","Education","Business","Personal","Vehicle"].map(o => <option key={o}>{o}</option>)}
             </select>
           </div>
         </div>
-        <button onClick={submit} className="w-full bg-[#8b5cf6] text-black font-headline font-black py-2.5 text-xs tracking-widest hover:bg-[#d0bcff] transition-none">
-          RUN ANALYSIS // GENERATE REPORT
+        <button onClick={submit} className="btn-primary" style={{ width: "100%", padding: "13px" }}>
+          Run Analysis · Generate Report
         </button>
       </div>
 
       {/* Result */}
       {result && (
-        <>
-          <div className="grid grid-cols-3 gap-px bg-[#353535]">
+        <div className="flex flex-col gap-3 fade-up">
+          <div className="grid grid-cols-3 gap-3">
             {[
-              { label: "APPROVAL CHANCE", val: `${result.chance}%`, cls: cc },
-              { label: "DTI RATIO", val: `${result.dti}%`, cls: result.dti > 50 ? "text-[#ffb4ab] border-[#ffb4ab]" : "text-[#6ee7b7] border-[#6ee7b7]" },
-              { label: "DECISION", val: verdict, cls: cc },
+              { label: "Approval Chance", val: `${result.chance}%`, color: resultColor },
+              { label: "DTI Ratio",       val: `${result.dti}%`,    color: result.dti > 50 ? "var(--red)" : "var(--green)" },
+              { label: "Decision",        val: verdict,              color: resultColor },
             ].map(m => (
-              <div key={m.label} className="bg-[#0e0e0e] p-4 flex flex-col gap-2">
-                <span className="font-mono text-[9px] text-[#494454] tracking-widest">{m.label}</span>
-                <span className={`font-headline font-black text-xl tracking-tighter ${m.cls.split(" ")[0]}`}>{m.val}</span>
+              <div key={m.label} className="metric-card" style={{ textAlign: "center" }}>
+                <div className="section-label" style={{ marginBottom: 8 }}>{m.label}</div>
+                <div style={{ fontFamily: "var(--display)", fontSize: 20, fontWeight: 700, letterSpacing: "-0.02em", color: m.color }}>
+                  {m.val}
+                </div>
               </div>
             ))}
           </div>
 
-          <div className={`bg-[#0e0e0e] border-l-2 p-4 ${result.reasons.length ? "border-[#ffb4ab]" : "border-[#6ee7b7]"}`}>
-            <div className="font-mono text-[9px] tracking-widest mb-3" style={{ color: result.reasons.length ? "#ffb4ab" : "#6ee7b7" }}>
-              {result.reasons.length ? ">> REJECTION_FACTORS_IDENTIFIED" : ">> NO_CRITICAL_RISK_FACTORS"}
+          <div className="panel p-4" style={{ borderLeft: `3px solid ${result.reasons.length ? "var(--red)" : "var(--green)"}` }}>
+            <div className="section-label mb-2" style={{ color: result.reasons.length ? "var(--red)" : "var(--green)" }}>
+              {result.reasons.length ? "Rejection factors identified" : "No critical risk factors"}
             </div>
             {result.reasons.length > 0 ? (
-              <div className="flex flex-col gap-1.5 mb-3">
+              <div className="flex flex-col gap-2 mb-3">
                 {result.reasons.map((r, i) => (
-                  <p key={i} className="font-mono text-[11px] text-[#cbc3d7]">▸ {r}</p>
+                  <p key={i} className="flex gap-2" style={{ fontSize: 13, color: "var(--text-secondary)" }}>
+                    <span style={{ color: "var(--red)", flexShrink: 0 }}>▸</span>{r}
+                  </p>
                 ))}
               </div>
             ) : (
-              <p className="font-mono text-[11px] text-[#6ee7b7] mb-3">Applicant profile meets approval criteria. Strong candidate.</p>
+              <p style={{ fontSize: 13, color: "var(--green)", marginBottom: 12 }}>
+                Applicant profile meets approval criteria. Strong candidate.
+              </p>
             )}
-            <div className="pt-2 border-t border-[#1b1b1b] font-mono text-[9px] text-[#494454]">
-              SOURCE: risk_policy.txt · fca_consumer_duty.pdf · loans.csv
+            <div className="section-label" style={{ borderTop: "1px solid var(--border)", paddingTop: 8 }}>
+              Source: risk_policy.txt · fca_consumer_duty.pdf · loans.csv
             </div>
           </div>
-        </>
+        </div>
       )}
     </div>
   );

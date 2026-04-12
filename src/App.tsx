@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import UploadBox from "./components/UploadBox";
 import QueryInput from "./components/QueryInput";
 import InsightCard from "./components/InsightCard";
@@ -13,27 +13,26 @@ import { extractEntities } from "./utils/entityExtractor";
 import { explainApplicant, getSummary, getRegionBreakdown, getAnomalies } from "./utils/dataEngine";
 import { generateResponse } from "./utils/responseGenerator";
 
-
 const LIVE_FEED = [
-  { time: "14:22:01", msg: "HANDSHAKE_INITIATED: NODE_772",         color: "text-[#d0bcff]", warn: false },
-  { time: "14:22:04", msg: "ENCRYPTION_LAYER_3_VERIFIED",            color: "text-[#d0bcff]", warn: false },
-  { time: "14:22:15", msg: "WARNING: UNKNOWN_PROXY_DETECTED",         color: "text-[#ffb95f]", warn: true },
-  { time: "14:22:30", msg: "REDIRECTING_TRAFFIC_TO_HONEYPOT_A",       color: "text-[#d0bcff]", warn: false },
-  { time: "14:23:02", msg: "TARGET_ISOLATED: 192.168.1.254",          color: "text-[#e9ddff]", warn: false },
-  { time: "14:23:10", msg: "SYSTEM_SNAPSHOT_CAPTURED",                color: "text-[#d0bcff]", warn: false },
-  { time: "14:23:45", msg: "RESETTING_UPLINK_DYNAMICS",               color: "text-[#d0bcff]", warn: false },
-  { time: "14:24:01", msg: "WARNING: SOUTH_REGION REJECTION_SPIKE",   color: "text-[#ffb95f]", warn: true },
-  { time: "14:24:12", msg: "RAG_INDEX_REFRESH: 2,847 CHUNKS LOADED",  color: "text-[#d0bcff]", warn: false },
-  { time: "14:24:30", msg: "FCA_COMPLIANCE_CHECK: PASSED",            color: "text-[#6ee7b7]", warn: false },
+  { time: "14:22:01", msg: "Handshake initiated: Node 772",              warn: false },
+  { time: "14:22:04", msg: "Encryption layer 3 verified",                warn: false },
+  { time: "14:22:15", msg: "Warning: unknown proxy detected",             warn: true  },
+  { time: "14:22:30", msg: "Redirecting traffic to honeypot A",           warn: false },
+  { time: "14:23:02", msg: "Target isolated: 192.168.1.254",              warn: false },
+  { time: "14:23:10", msg: "System snapshot captured",                    warn: false },
+  { time: "14:23:45", msg: "Resetting uplink dynamics",                   warn: false },
+  { time: "14:24:01", msg: "Warning: South region rejection spike",       warn: true  },
+  { time: "14:24:12", msg: "RAG index refresh — 2,847 chunks loaded",     warn: false },
+  { time: "14:24:30", msg: "FCA compliance check: passed",                warn: false },
 ];
 
 const NAV_ITEMS = [
-  { icon: "terminal",          label: "DASHBOARD",   id: "officer"  },
-  { icon: "person",            label: "APPLICANT",   id: "customer" },
-  { icon: "analytics",         label: "RISK MODELS", id: "risk"     },
-  { icon: "account_balance",   label: "LEDGER",      id: "ledger"   },
-  { icon: "hub",               label: "NETWORK",     id: "network"  },
-  { icon: "inventory_2",       label: "ARCHIVE",     id: "archive"  },
+  { icon: "dashboard",       label: "Dashboard",    id: "officer"  },
+  { icon: "person",          label: "Applicant",    id: "customer" },
+  { icon: "analytics",       label: "Risk Models",  id: "risk"     },
+  { icon: "account_balance", label: "Ledger",       id: "ledger"   },
+  { icon: "hub",             label: "Network",      id: "network"  },
+  { icon: "inventory_2",     label: "Archive",      id: "archive"  },
 ];
 
 const WEEKLY_BARS = [22, 45, 61, 88, 53, 34, 42, 95, 67, 80, 58, 41];
@@ -44,16 +43,10 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [tab,     setTab]     = useState("officer");
   const [time,    setTime]    = useState(new Date().toLocaleTimeString("en-GB", { hour12: false }));
-  const [feedIdx, setFeedIdx] = useState(LIVE_FEED.length);
+  const [hovBar,  setHovBar]  = useState<number | null>(null);
 
   useEffect(() => {
     const t = setInterval(() => setTime(new Date().toLocaleTimeString("en-GB", { hour12: false })), 1000);
-    return () => clearInterval(t);
-  }, []);
-
-  // Add new feed items periodically
-  useEffect(() => {
-    const t = setInterval(() => setFeedIdx(i => (i + 1) % (LIVE_FEED.length * 2)), 4000);
     return () => clearInterval(t);
   }, []);
 
@@ -62,7 +55,7 @@ export default function App() {
   const alerts  = data.length > 0 ? getAnomalies(data) : [];
 
   const handleAsk = (question: string) => {
-    if (data.length === 0) { setAnswer("[ ERROR ] No dataset loaded. Upload a CSV file first."); return; }
+    if (data.length === 0) { setAnswer("No dataset loaded — upload a CSV file first."); return; }
     setLoading(true);
     setTimeout(() => {
       const intent   = detectIntent(question);
@@ -70,290 +63,363 @@ export default function App() {
       const result   = explainApplicant(data, entities, intent, regions, summary);
       setAnswer(generateResponse(intent, result, entities));
       setLoading(false);
-    }, 500);
+    }, 600);
   };
 
   const maxBar = Math.max(...WEEKLY_BARS);
 
   return (
-    <div className="flex flex-col h-screen bg-black overflow-hidden relative">
-      {/* Scan sweep line */}
-      <div className="scan-sweep fixed left-0 right-0 z-[998] h-[3px] bg-gradient-to-b from-transparent via-[#8b5cf6]/10 to-transparent pointer-events-none" />
+    <div className="flex flex-col h-screen overflow-hidden relative" style={{ background: "var(--surface-0)" }}>
 
-      {/* CRT overlay */}
-      <div className="crt fixed inset-0 z-[997] opacity-[0.07] pointer-events-none" />
+      {/* Scan sweep */}
+      <div className="scan-sweep fixed left-0 right-0 z-[998] h-px pointer-events-none"
+        style={{ background: "linear-gradient(to bottom, transparent, rgba(124,106,247,0.12), transparent)" }} />
 
       {/* ── TOP BAR ── */}
-      <header className="fixed top-0 w-full z-50 flex justify-between items-center px-4 bg-black border-b border-[#353535] h-12 shrink-0">
+      <header className="glass fixed top-0 w-full z-50 flex justify-between items-center px-5 border-b shrink-0"
+        style={{ borderColor: "var(--border)", height: 52 }}>
+
         <div className="flex items-center gap-6">
-          <span className="text-lg font-black text-[#8b5cf6] tracking-widest font-headline">CLEARCREDIT_v2.0</span>
-          <nav className="hidden md:flex gap-0 h-full items-center">
-            <button onClick={() => setTab("officer")}
-              className={`font-mono uppercase tracking-tighter text-[11px] font-bold h-12 flex items-center px-3 border-b-2 transition-none ${tab === "officer" ? "text-[#8b5cf6] border-[#8b5cf6]" : "text-[#cbc3d7] border-transparent hover:bg-[#1b1b1b] hover:text-[#d0bcff]"}`}>
-              DASHBOARD
-            </button>
-            <button onClick={() => setTab("customer")}
-              className={`font-mono uppercase tracking-tighter text-[11px] font-bold h-12 flex items-center px-3 border-b-2 transition-none ${tab === "customer" ? "text-[#8b5cf6] border-[#8b5cf6]" : "text-[#cbc3d7] border-transparent hover:bg-[#1b1b1b] hover:text-[#d0bcff]"}`}>
-              APPLICANT
-            </button>
+          {/* Logo */}
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-lg flex items-center justify-center"
+              style={{ background: "var(--accent)", boxShadow: "0 0 16px var(--accent-glow)" }}>
+              <span className="material-symbols-outlined text-white" style={{ fontSize: 15 }}>credit_score</span>
+            </div>
+            <span className="font-bold" style={{ fontFamily: "var(--display)", color: "var(--text-primary)", fontSize: 16, letterSpacing: "-0.02em" }}>
+              ClearCredit
+            </span>
+            <span className="tag tag-accent" style={{ fontSize: 10 }}>v2.0</span>
+          </div>
+
+          {/* Top nav tabs */}
+          <nav className="hidden md:flex items-center gap-0.5">
+            {[{ id: "officer", label: "Dashboard" }, { id: "customer", label: "Applicant" }].map(n => (
+              <button key={n.id} onClick={() => setTab(n.id)}
+                style={{
+                  fontFamily: "var(--font)", fontSize: 13, fontWeight: tab === n.id ? 600 : 500,
+                  background: tab === n.id ? "var(--accent-subtle)" : "transparent",
+                  color: tab === n.id ? "var(--accent-dim)" : "var(--text-secondary)",
+                  border: "none", cursor: "pointer", padding: "6px 14px", borderRadius: 8,
+                  transition: "all 0.15s",
+                }}>
+                {n.label}
+              </button>
+            ))}
           </nav>
         </div>
-        <div className="flex items-center gap-4">
+
+        <div className="flex items-center gap-3">
           {/* Search */}
-          <div className="bg-[#1b1b1b] px-3 py-1 flex items-center gap-2 border border-[#353535]">
-            <span className="material-symbols-outlined text-xs text-[#8b5cf6]" style={{ fontSize:14 }}>search</span>
-            <input placeholder="QUERY_SYSTEM..." className="bg-transparent border-none outline-none text-[11px] font-mono text-[#d0bcff] placeholder:text-[#353535] w-28 focus:w-48 transition-all" />
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg"
+            style={{ background: "var(--surface-2)", border: "1px solid var(--border)" }}>
+            <span className="material-symbols-outlined" style={{ fontSize: 15, color: "var(--text-muted)" }}>search</span>
+            <input placeholder="Search..."
+              className="bg-transparent border-none outline-none text-xs w-24 focus:w-36 transition-all"
+              style={{ fontFamily: "var(--mono)", color: "var(--text-secondary)" }} />
           </div>
-          {/* Status icons */}
-          <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-[#8b5cf6]" style={{ fontSize:18 }}>security</span>
-            <span className="material-symbols-outlined text-[#8b5cf6]" style={{ fontSize:18 }}>sensors</span>
-            <span className="material-symbols-outlined text-[#8b5cf6]" style={{ fontSize:18 }}>settings_input_component</span>
+
+          {/* Icon buttons */}
+          <div className="flex items-center gap-1">
+            {["security", "sensors", "tune"].map(icon => (
+              <button key={icon} className="btn-ghost" style={{ border: "none", padding: "6px", borderRadius: 8, background: "transparent" }}>
+                <span className="material-symbols-outlined" style={{ fontSize: 17, color: "var(--text-muted)" }}>{icon}</span>
+              </button>
+            ))}
           </div>
+
           {/* Avatar */}
-          <div className="w-8 h-8 bg-[#353535] border border-[#494454] flex items-center justify-center">
-            <span className="font-mono text-[10px] text-[#d0bcff] font-bold">A9</span>
+          <div className="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs"
+            style={{ background: "var(--accent)", color: "#fff", fontFamily: "var(--mono)" }}>
+            A9
           </div>
         </div>
       </header>
 
-      <div className="flex flex-1 pt-12 overflow-hidden">
+      <div className="flex flex-1 overflow-hidden" style={{ paddingTop: 52 }}>
 
         {/* ── SIDEBAR ── */}
-        <aside className="fixed left-0 top-0 h-full flex flex-col z-40 bg-[#050505] border-r border-[#353535] w-56 pt-12 shrink-0">
-          {/* Project header */}
-          <div className="p-4 border-b border-[#353535]">
+        <aside className="fixed left-0 flex flex-col z-40 border-r shrink-0"
+          style={{ top: 52, height: "calc(100vh - 52px)", width: 216, background: "var(--surface-0)", borderColor: "var(--border)" }}>
+
+          {/* Project badge */}
+          <div className="p-4 border-b" style={{ borderColor: "var(--border)" }}>
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 border-2 border-[#8b5cf6] flex items-center justify-center bg-[#1b1b1b]">
-                <span className="material-symbols-outlined text-[#8b5cf6]" style={{ fontSize:16 }}>account_balance</span>
+              <div className="w-9 h-9 rounded-xl flex items-center justify-center"
+                style={{ background: "var(--surface-3)", border: "1px solid var(--border-accent)" }}>
+                <span className="material-symbols-outlined" style={{ fontSize: 17, color: "var(--accent-dim)" }}>account_balance</span>
               </div>
               <div>
-                <div className="text-sm font-black text-[#8b5cf6] font-headline tracking-tighter">CLEARCREDIT</div>
-                <div className="font-mono text-[9px] text-[#ffb95f] tracking-widest">CLEARANCE: OMEGA</div>
+                <div className="font-bold" style={{ fontFamily: "var(--display)", color: "var(--text-primary)", fontSize: 14, letterSpacing: "-0.02em" }}>
+                  ClearCredit
+                </div>
+                <span className="tag tag-gold" style={{ fontSize: 9, marginTop: 3 }}>Clearance: Omega</span>
               </div>
             </div>
           </div>
 
-          {/* Nav */}
-          <nav className="flex-1 py-3 overflow-y-auto no-scroll">
-            <div className="px-4 mb-2 text-[9px] font-mono text-[#494454] uppercase tracking-widest opacity-60">CORE_MODULES</div>
+          {/* Nav links */}
+          <nav className="flex-1 py-2 overflow-y-auto thin-scroll">
+            <div className="section-label px-6 mb-2 mt-1">Core Modules</div>
             {NAV_ITEMS.map(n => (
-              <button key={n.id} onClick={() => setTab(n.id)}
-                className={`w-full flex items-center gap-3 py-2.5 px-4 font-mono text-[11px] font-medium tracking-tight transition-none
-                  ${tab === n.id
-                    ? "bg-[#1b1b1b] text-[#8b5cf6] border-l-4 border-[#8b5cf6]"
-                    : "text-[#cbc3d7] hover:bg-[#131313] hover:text-[#d0bcff] border-l-4 border-transparent"
-                  }`}>
-                <span className="material-symbols-outlined" style={{ fontSize:15 }}>{n.icon}</span>
+              <button key={n.id} onClick={() => setTab(n.id)} className={`nav-item ${tab === n.id ? "active" : ""}`}>
+                <span className="material-symbols-outlined" style={{ fontSize: 17 }}>{n.icon}</span>
                 {n.label}
               </button>
             ))}
           </nav>
 
-          {/* Initiate scan button */}
-          <div className="p-3 border-t border-[#353535]">
-            <button className="w-full bg-[#8b5cf6] text-black font-headline font-black py-2 text-[11px] tracking-widest hover:bg-[#d0bcff] transition-none ghost-glow">
-              INITIATE_SCAN
+          {/* CTA */}
+          <div className="p-3 border-t" style={{ borderColor: "var(--border)" }}>
+            <button className="btn-primary w-full"
+              style={{ boxShadow: "0 0 20px var(--accent-glow)", width: "100%" }}>
+              Initiate Scan
             </button>
           </div>
 
           {/* Bottom links */}
-          <div className="border-t border-[#353535]">
-            <button className="w-full flex items-center gap-3 text-[#cbc3d7] py-2.5 px-4 font-mono text-[10px] hover:text-white transition-none">
-              <span className="material-symbols-outlined" style={{ fontSize:14 }}>code</span> TERMINAL
+          <div className="border-t" style={{ borderColor: "var(--border)" }}>
+            <button className="nav-item" style={{ color: "var(--text-muted)" }}>
+              <span className="material-symbols-outlined" style={{ fontSize: 16 }}>code</span>
+              Terminal
             </button>
-            <button className="w-full flex items-center gap-3 text-[#ffb4ab] py-2.5 px-4 font-mono text-[10px] hover:bg-[#ffb4ab]/10 transition-none">
-              <span className="material-symbols-outlined" style={{ fontSize:14 }}>logout</span> LOGOUT
+            <button className="nav-item" style={{ color: "var(--red)" }}>
+              <span className="material-symbols-outlined" style={{ fontSize: 16 }}>logout</span>
+              Log out
             </button>
           </div>
         </aside>
 
-        {/* ── MAIN CANVAS ── */}
-        <main className="ml-56 flex-1 bg-black overflow-y-auto no-scroll relative">
+        {/* ── MAIN CONTENT ── */}
+        <main className="flex-1 overflow-y-auto thin-scroll" style={{ marginLeft: 216 }}>
 
-          {/* Officer / Dashboard view */}
+          {/* ── DASHBOARD VIEW ── */}
           {(tab === "officer" || tab === "risk" || tab === "ledger" || tab === "network" || tab === "archive") && (
-            <div className="p-4 flex flex-col gap-4">
+            <div className="p-5 flex flex-col gap-4" style={{ paddingBottom: 52 }}>
 
               {/* Page header */}
-              <div className="flex justify-between items-end border-l-4 border-[#ffb95f] pl-4 py-1">
+              <div className="flex justify-between items-start fade-up">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="w-1.5 h-1.5 bg-[#ffb95f] ghost-pulse" />
-                    <span className="font-mono text-[9px] text-[#ffb95f] tracking-[0.3em]">LIVE_FEED_ACTIVE</span>
+                    <span className="status-dot ghost-pulse" style={{ background: "var(--gold)" }} />
+                    <span className="section-label" style={{ color: "var(--gold)" }}>Live feed active</span>
                   </div>
-                  <h1 className="font-headline font-black text-2xl tracking-tighter uppercase text-white">
-                    {tab === "officer" ? "Credit_Risk_Command" : tab.charAt(0).toUpperCase() + tab.slice(1)}
+                  <h1 style={{ fontFamily: "var(--display)", fontSize: 22, fontWeight: 700, letterSpacing: "-0.03em", color: "var(--text-primary)" }}>
+                    {tab === "officer" ? "Credit Risk Command" : tab.charAt(0).toUpperCase() + tab.slice(1)}
                   </h1>
                 </div>
-                <div className="text-right font-mono">
-                  <p className="text-[10px] text-[#494454]">NODE_01 // FCA_COMPLIANT</p>
-                  <p className="text-xl text-[#d0bcff] font-bold">{data.length > 0 ? `${data.length}_REC` : "NO_DATA"}</p>
+                <div className="flex items-center gap-2 mt-1">
+                  <span className="tag tag-accent">{data.length > 0 ? `${data.length} records` : "No data"}</span>
+                  <span className="tag tag-muted">Node 01 · FCA Compliant</span>
                 </div>
               </div>
 
               {/* Alerts */}
-              {alerts.length > 0 && <AlertBanner alerts={alerts} />}
+              {alerts.length > 0 && <div className="fade-up-1"><AlertBanner alerts={alerts} /></div>}
 
               {/* Upload */}
-              <UploadBox setData={setData} rowCount={data.length} />
+              <div className="fade-up-1"><UploadBox setData={setData} rowCount={data.length} /></div>
 
-              {/* Main grid */}
+              {/* Grid */}
               <div className="grid grid-cols-12 gap-4">
 
-                {/* Left: primary panel */}
+                {/* Left column */}
                 <div className="col-span-12 lg:col-span-8 flex flex-col gap-4">
 
-                  {/* Summary metrics */}
-                  {summary && <SummaryPanel summary={summary} />}
+                  {summary && <div className="fade-up-2"><SummaryPanel summary={summary} /></div>}
 
-                  {/* Chart + Heatmap */}
                   {Object.keys(regions).length > 0 && (
                     <>
-                      <ChartCard regions={regions} />
-                      <RiskHeatmap regions={regions} />
+                      <div className="fade-up-3"><ChartCard regions={regions} /></div>
+                      <div className="fade-up-3"><RiskHeatmap regions={regions} /></div>
                     </>
                   )}
 
-                  {/* Weekly trend */}
-                  <div className="bg-[#0e0e0e] border border-[#353535] p-4">
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="font-headline font-bold text-xs text-[#8b5cf6] tracking-widest uppercase">Weekly Rejection Trend</span>
-                      <span className="font-mono text-[9px] text-[#494454] border border-[#353535] px-2 py-0.5">CYCLE_Q2</span>
+                  {/* Weekly rejection trend */}
+                  <div className="panel p-5 fade-up-3">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="section-label">Weekly Rejection Trend</div>
+                      <span className="tag tag-muted">Cycle Q2</span>
                     </div>
-                    <div className="flex items-end gap-1 h-24">
+                    <div className="flex items-end gap-1" style={{ height: 96 }}>
                       {WEEKLY_BARS.map((v, i) => {
                         const pct = (v / maxBar) * 100;
-                        const isMax = v === maxBar; const isHigh = v > 75;
+                        const isMax  = v === maxBar;
+                        const isHigh = v > 75;
+                        const isHov  = hovBar === i;
                         return (
-                          <div key={i} className="flex-1 flex flex-col items-center gap-1 group cursor-pointer"
-                            title={`Wk ${i+1}: ${v}%`}>
-                            <div className={`w-full transition-none ${isMax ? "bg-[#ffb4ab]" : isHigh ? "bg-[#ffb95f]" : "bg-[#2a2a2a]"} group-hover:bg-[#d0bcff]`}
-                              style={{ height:`${pct}%` }} />
+                          <div key={i} className="flex-1 flex flex-col items-center relative cursor-pointer"
+                            onMouseEnter={() => setHovBar(i)}
+                            onMouseLeave={() => setHovBar(null)}
+                            style={{ height: "100%", justifyContent: "flex-end" }}>
+                            {isHov && (
+                              <div className="absolute z-10 px-2 py-0.5 rounded text-xs whitespace-nowrap"
+                                style={{
+                                  top: -28, left: "50%", transform: "translateX(-50%)",
+                                  background: "var(--surface-3)", color: "var(--text-primary)",
+                                  fontFamily: "var(--mono)", fontSize: 10, border: "1px solid var(--border)"
+                                }}>
+                                Wk {i+1}: {v}%
+                              </div>
+                            )}
+                            <div className="w-full rounded-sm transition-all duration-150"
+                              style={{
+                                height: `${pct}%`,
+                                background: isHov ? "var(--accent-dim)" : isMax ? "var(--red)" : isHigh ? "var(--gold)" : "var(--surface-4)",
+                                boxShadow: isHov ? "0 0 10px var(--accent-glow)" : "none",
+                              }} />
                           </div>
                         );
                       })}
                     </div>
-                    <div className="flex justify-between mt-1 font-mono text-[8px] text-[#353535]">
+                    <div className="flex justify-between mt-2 section-label">
                       <span>Wk 1</span><span>Wk 4</span><span>Wk 8</span><span>Wk 12</span>
                     </div>
                   </div>
 
-                  {/* Bottom metric cards */}
-                  <div className="grid grid-cols-3 gap-4">
+                  {/* Bottom 3 metric cards */}
+                  <div className="grid grid-cols-3 gap-3">
                     {[
-                      { icon:"pie_chart", label:"Approval Rate",   value: summary ? `${summary.approvalRate}%` : "N/A", sub:"+2.4% vs last cycle", subColor:"text-[#ffb95f]", barColor:"bg-[#ffb95f]", bar: summary?.approvalRate ?? 0 },
-                      { icon:"hub",       label:"Regions Monitored",value:"5",    sub:"All systems nominal",  subColor:"text-[#d0bcff]", barColor:"bg-[#d0bcff]", bar:100 },
-                      { icon:"dangerous", label:"Critical Alerts",  value: String(alerts.length), sub: alerts.length > 0 ? "Immediate review required" : "NULL_STATE", subColor: alerts.length > 0 ? "text-[#ffb4ab]" : "text-[#353535]", barColor:"bg-[#ffb4ab]", bar: alerts.length * 25 },
-                    ].map(m => (
-                      <div key={m.label} className="bg-[#0e0e0e] border border-[#353535] p-4 flex flex-col gap-3">
-                        <div className="flex items-center gap-2">
-                          <span className="material-symbols-outlined text-[#ffb95f]" style={{ fontSize:16 }}>{m.icon}</span>
-                          <span className="font-headline font-bold text-[10px] text-white tracking-widest uppercase">{m.label}</span>
+                      {
+                        icon: "pie_chart", label: "Approval Rate",
+                        value: summary ? `${summary.approvalRate}%` : "N/A",
+                        sub: "+2.4% vs last cycle", subColor: "var(--gold)",
+                        barColor: "var(--gold)", bar: summary?.approvalRate ?? 0,
+                      },
+                      {
+                        icon: "hub", label: "Regions Monitored",
+                        value: "5", sub: "All systems nominal", subColor: "var(--accent-dim)",
+                        barColor: "var(--accent)", bar: 100,
+                      },
+                      {
+                        icon: "dangerous", label: "Critical Alerts",
+                        value: String(alerts.length),
+                        sub: alerts.length > 0 ? "Review required" : "All clear",
+                        subColor: alerts.length > 0 ? "var(--red)" : "var(--green)",
+                        barColor: "var(--red)", bar: alerts.length * 25,
+                      },
+                    ].map((m, mi) => (
+                      <div key={m.label} className={`metric-card fade-up-${mi + 4}`}>
+                        <div className="flex items-center gap-2 mb-3">
+                          <span className="material-symbols-outlined" style={{ fontSize: 16, color: "var(--gold)" }}>{m.icon}</span>
+                          <span className="section-label">{m.label}</span>
                         </div>
-                        <div className="flex items-end justify-between">
-                          <span className="font-headline font-black text-3xl tracking-tighter text-white">{m.value}</span>
-                          <span className={`font-mono text-[10px] ${m.subColor}`}>{m.sub}</span>
+                        <div className="flex items-end justify-between mb-3">
+                          <span style={{ fontFamily: "var(--display)", fontSize: 28, fontWeight: 700, letterSpacing: "-0.03em", color: "var(--text-primary)", lineHeight: 1 }}>
+                            {m.value}
+                          </span>
+                          <span style={{ fontSize: 11, fontWeight: 500, color: m.subColor }}>{m.sub}</span>
                         </div>
-                        <div className="w-full h-[2px] bg-[#353535]">
-                          <div className={`h-full ${m.barColor}`} style={{ width:`${m.bar}%` }} />
+                        <div className="w-full rounded-full" style={{ height: 2, background: "var(--surface-4)" }}>
+                          <div className="h-full rounded-full bar-fill" style={{ width: `${m.bar}%`, background: m.barColor }} />
                         </div>
                       </div>
                     ))}
                   </div>
 
-                  {/* What-if */}
-                  <WhatIfSimulator />
-
-                  {/* Query */}
-                  <QueryInput onAsk={handleAsk} loading={loading} />
-                  <InsightCard answer={answer} loading={loading} />
+                  <div className="fade-up-5"><WhatIfSimulator /></div>
+                  <div className="fade-up-5"><QueryInput onAsk={handleAsk} loading={loading} /></div>
+                  <div className="fade-up-6"><InsightCard answer={answer} loading={loading} /></div>
                 </div>
 
-                {/* Right panel */}
+                {/* Right column */}
                 <div className="col-span-12 lg:col-span-4 flex flex-col gap-4">
 
                   {/* Live feed */}
-                  <div className="bg-[#1b1b1b] border border-[#353535] flex-1 p-4 flex flex-col">
-                    <div className="flex items-center justify-between border-b border-[#353535] pb-2 mb-3">
-                      <span className="font-headline font-bold text-xs tracking-widest text-[#8b5cf6]">LIVE_FEED</span>
-                      <span className="w-2 h-2 bg-[#ffb95f] ghost-pulse" />
+                  <div className="panel p-4 flex flex-col fade-up-2">
+                    <div className="flex items-center justify-between pb-3 mb-3" style={{ borderBottom: "1px solid var(--border)" }}>
+                      <div className="flex items-center gap-2">
+                        <span className="status-dot ghost-pulse" style={{ background: "var(--gold)" }} />
+                        <span style={{ fontSize: 13, fontWeight: 600, color: "var(--text-primary)" }}>Live Feed</span>
+                      </div>
+                      <span className="tag tag-muted">Active</span>
                     </div>
-                    <div className="flex flex-col gap-1.5 overflow-y-auto no-scroll flex-1 max-h-72">
+                    <div className="flex flex-col gap-2 overflow-y-auto thin-scroll" style={{ maxHeight: 260 }}>
                       {LIVE_FEED.map((f, i) => (
-                        <p key={i} className={`font-mono text-[10px] leading-relaxed ${f.warn ? "text-[#ffb95f]" : "text-[#cbc3d7]"}`}>
-                          <span className="text-[#d0bcff]">[{f.time}]</span> {f.msg}
-                        </p>
+                        <div key={i} className="flex gap-2 feed-in" style={{ animationDelay: `${i * 0.05}s` }}>
+                          <span style={{ fontFamily: "var(--mono)", fontSize: 10, color: "var(--text-muted)", flexShrink: 0, marginTop: 1 }}>
+                            {f.time}
+                          </span>
+                          <p style={{ fontSize: 12, fontWeight: 500, lineHeight: 1.5, color: f.warn ? "var(--gold)" : "var(--text-secondary)" }}>
+                            {f.msg}
+                          </p>
+                        </div>
                       ))}
                     </div>
                   </div>
 
-                  {/* Top rejection reasons */}
+                  {/* Top rejection reason */}
                   {summary && (
-                    <div className="bg-[#0e0e0e] border border-[#353535] p-4">
-                      <div className="font-mono text-[10px] text-[#ffb95f] mb-3 uppercase tracking-widest">TOP_REJECTION_REASON</div>
-                      <div className="bg-[#1b1b1b] px-3 py-2 border-l-2 border-[#ffb95f]">
-                        <p className="font-mono text-[11px] text-[#cbc3d7]">{summary.topRejectionReason}</p>
+                    <div className="panel p-4 fade-up-3">
+                      <div className="section-label mb-2" style={{ color: "var(--gold)" }}>Top Rejection Reason</div>
+                      <div className="p-3 rounded-lg text-sm font-medium leading-relaxed"
+                        style={{ background: "var(--surface-2)", color: "var(--text-secondary)", borderLeft: "2px solid var(--gold)" }}>
+                        {summary.topRejectionReason}
                       </div>
                     </div>
                   )}
 
-                  {/* Network topology placeholder */}
-                  <div className="bg-[#0e0e0e] border border-[#353535] p-4">
-                    <div className="font-mono text-[10px] text-[#ffb95f] mb-2 uppercase tracking-widest">NETWORK_TOPOLOGY</div>
-                    <div className="h-32 w-full bg-black/40 border border-[#1b1b1b] flex items-center justify-center relative overflow-hidden">
-                      {/* Simulated globe grid */}
-                      <div className="absolute inset-0 opacity-20" style={{
-                        backgroundImage: "radial-gradient(circle, #8b5cf6 1px, transparent 1px)",
-                        backgroundSize: "20px 20px"
+                  {/* Network topology */}
+                  <div className="panel p-4 fade-up-4">
+                    <div className="section-label mb-3" style={{ color: "var(--gold)" }}>Network Topology</div>
+                    <div className="rounded-xl flex items-center justify-center relative overflow-hidden"
+                      style={{ height: 128, background: "var(--surface-2)", border: "1px solid var(--border)" }}>
+                      <div className="absolute inset-0 opacity-10" style={{
+                        backgroundImage: "radial-gradient(circle, var(--accent) 1px, transparent 1px)",
+                        backgroundSize: "22px 22px"
                       }} />
-                      <span className="material-symbols-outlined text-[#d0bcff] opacity-30" style={{ fontSize:48 }}>radar</span>
-                      <div className="absolute bottom-2 right-2 font-mono text-[8px] text-[#494454]">GEO_SYNC: ACTIVE</div>
+                      <span className="material-symbols-outlined opacity-20" style={{ fontSize: 52, color: "var(--accent-dim)" }}>radar</span>
+                      <div className="absolute bottom-2 right-3 section-label">Geo sync: active</div>
                     </div>
                   </div>
 
                   {/* Secure terminal */}
-                  <div className="bg-black border border-[#d0bcff]/20 p-4 font-mono">
-                    <div className="text-[9px] text-[#d0bcff] opacity-30 mb-3 tracking-widest text-right">SECURE_TERMINAL_V.88</div>
-                    <div className="flex gap-2 items-start text-[11px] mb-2">
-                      <span className="text-[#8b5cf6] shrink-0">root@clearcredit:~$</span>
-                      <span className="text-[#cbc3d7]">RUN SCRIPT: risk_audit --target=portfolio</span>
+                  <div className="panel p-4 fade-up-5" style={{ fontFamily: "var(--mono)" }}>
+                    <div className="section-label text-right mb-3">Secure Terminal v.88</div>
+                    <div className="flex gap-2 items-start text-xs mb-3">
+                      <span style={{ color: "var(--accent-dim)", flexShrink: 0 }}>root@cc:~$</span>
+                      <span style={{ color: "var(--text-secondary)" }}>risk_audit --target=portfolio</span>
                     </div>
-                    <div className="flex flex-col gap-1 text-[10px] mb-3">
+                    <div className="flex flex-col gap-1.5 mb-3">
                       {[
-                        ["Loading dataset...",          "[ OK ]",        "text-[#d0bcff]"],
-                        ["Validating schema...",        "[ OK ]",        "text-[#d0bcff]"],
-                        ["Computing risk scores...",    "[ OK ]",        "text-[#d0bcff]"],
-                        ["Detecting anomalies...",      "[ CAUTION ]",   "text-[#ffb95f]"],
-                        ["Generating FCA report...",    "[ CONNECTED ]", "text-[#d0bcff]"],
+                        ["Loading dataset...",       "[ ok ]",        "var(--green)"],
+                        ["Validating schema...",     "[ ok ]",        "var(--green)"],
+                        ["Computing risk scores...", "[ ok ]",        "var(--green)"],
+                        ["Detecting anomalies...",   "[ caution ]",   "var(--gold)"],
+                        ["Generating FCA report...", "[ connected ]", "var(--accent-dim)"],
                       ].map(([label, status, sc]) => (
-                        <div key={label} className="flex justify-between text-[#494454]">
+                        <div key={label} className="flex justify-between" style={{ fontSize: 11, color: "var(--text-muted)" }}>
                           <span>{label}</span>
-                          <span className={sc}>{status}</span>
+                          <span style={{ color: sc as string }}>{status}</span>
                         </div>
                       ))}
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[#8b5cf6] ghost-pulse font-bold">{">"}</span>
-                      <input className="flex-1 bg-transparent border-none outline-none text-[#d0bcff] text-[11px] caret-[#8b5cf6]" placeholder="enter command..." />
+                      <span className="ghost-pulse" style={{ color: "var(--accent)", fontWeight: 700 }}>{">"}</span>
+                      <input className="flex-1 bg-transparent border-none outline-none"
+                        style={{ fontFamily: "var(--mono)", fontSize: 11, color: "var(--text-secondary)", caretColor: "var(--accent)" }}
+                        placeholder="enter command..." />
                     </div>
                   </div>
+
                 </div>
               </div>
             </div>
           )}
 
-          {/* Customer view */}
+          {/* ── APPLICANT VIEW ── */}
           {tab === "customer" && (
-            <div className="p-4 flex flex-col gap-4">
-              <div className="border-l-4 border-[#8b5cf6] pl-4 py-1">
+            <div className="p-5 flex flex-col gap-4" style={{ paddingBottom: 52 }}>
+              <div className="fade-up">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="w-1.5 h-1.5 bg-[#8b5cf6] ghost-pulse" />
-                  <span className="font-mono text-[9px] text-[#8b5cf6] tracking-[0.3em]">APPLICANT_MODULE</span>
+                  <span className="status-dot ghost-pulse" style={{ background: "var(--accent)" }} />
+                  <span className="section-label" style={{ color: "var(--accent-dim)" }}>Applicant module</span>
                 </div>
-                <h1 className="font-headline font-black text-2xl tracking-tighter uppercase text-white">Applicant_Decision_Centre</h1>
+                <h1 style={{ fontFamily: "var(--display)", fontSize: 22, fontWeight: 700, letterSpacing: "-0.03em", color: "var(--text-primary)" }}>
+                  Applicant Decision Centre
+                </h1>
               </div>
-              <div className="max-w-2xl">
+              <div className="max-w-2xl fade-up-1">
                 <CustomerView />
               </div>
             </div>
@@ -361,32 +427,32 @@ export default function App() {
         </main>
       </div>
 
-      {/* ── BOTTOM BAR ── */}
-      <footer className="fixed bottom-0 left-0 w-full z-50 flex items-center px-6 py-2 bg-[#0e0e0e] border-t border-[#8b5cf6]/30 h-9">
+      {/* ── STATUS BAR ── */}
+      <footer className="glass fixed bottom-0 left-0 w-full z-50 flex items-center px-5 border-t"
+        style={{ borderColor: "var(--border)", height: 36 }}>
         <div className="flex items-center gap-3 flex-1">
-          <span className="material-symbols-outlined text-[#f59e0b] ghost-pulse" style={{ fontSize:14 }}>keyboard_arrow_right</span>
-          <span className="font-mono text-[10px] text-[#f59e0b] tracking-wider">
-            COMMAND_PROMPT: SYSTEM_IDLE // STANDBY_FOR_INPUT...<span className="blink">█</span>
+          <span className="material-symbols-outlined ghost-pulse" style={{ fontSize: 13, color: "var(--gold)" }}>chevron_right</span>
+          <span style={{ fontFamily: "var(--mono)", fontSize: 11, color: "var(--gold)" }}>
+            System idle — standby for input<span className="blink">█</span>
           </span>
         </div>
-        <div className="flex items-center gap-6">
-          <div className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#d0bcff]" />
-            <span className="text-[9px] font-mono text-[#494454]">UPLINK_ACTIVE</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#ffb95f]" />
-            <span className="text-[9px] font-mono text-[#494454]">RAG_READY</span>
-          </div>
-          {data.length > 0 && (
-            <div className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#6ee7b7]" />
-              <span className="text-[9px] font-mono text-[#494454]">DATASET_LOADED</span>
+        <div className="flex items-center gap-5">
+          {[
+            { color: "var(--accent-dim)", label: "Uplink active" },
+            { color: "var(--gold)",       label: "RAG ready"     },
+            ...(data.length > 0 ? [{ color: "var(--green)", label: "Dataset loaded" }] : []),
+          ].map(s => (
+            <div key={s.label} className="flex items-center gap-1.5">
+              <span className="status-dot" style={{ background: s.color }} />
+              <span className="section-label">{s.label}</span>
             </div>
-          )}
-          <span className="text-[10px] font-mono text-[#d0bcff] font-bold">{time} UTC</span>
+          ))}
+          <span style={{ fontFamily: "var(--mono)", fontSize: 11, fontWeight: 600, color: "var(--text-secondary)" }}>
+            {time} UTC
+          </span>
         </div>
       </footer>
+
     </div>
   );
 }
