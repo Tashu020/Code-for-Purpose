@@ -49,7 +49,29 @@ On Mac/Linux:
 
 - pip install -r requirements.txt
 
-#### 5. Run backend server
+#### 5. Setup Environment Variables (Groq API)
+
+- Go to the Groq Console:
+
+https://console.groq.com
+
+- Sign up / log in
+- Navigate to:
+
+API Keys -> Create API Key
+
+- Copy your API key
+
+(It will look something like this :gsk_xxxxxxxxxxxxxxxxxxxxx)
+
+- Inside the backend/ folder, create a file named: .env
+- Open .env and add:
+
+GROQ_API_KEY=your_groq_api_key_here
+
+- Replace "your_groq_api_key_here" with the key you copied
+
+#### 6. Run backend server
 
 - python uvicorn main:app --reload
 
