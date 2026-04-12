@@ -31,8 +31,7 @@ body {
   background: var(--surface-0);
   color: var(--text-primary);
   font-family: var(--font);
-  overflow: hidden;
-  height: 100vh;
+  min-height: 100vh;
   -webkit-font-smoothing: antialiased;
 }
 
