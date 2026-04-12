@@ -1,71 +1,52 @@
 # Getting Started with Create React App
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## Overview
 
-## Available Scripts
+The project is an AI-powered loan risk assessment and explanation system that evaluates a user’s financial profile to predict loan approval chances and generate clear, human-readable explanations. It solves the problem of lack of transparency and consistency in loan approval decisions by combining data-driven risk scoring with policy-based reasoning using a RAG pipeline. The system is designed for both customers, who receive actionable feedback to improve their eligibility, and loan officers, who get a reliable decision-support tool aligned with regulatory guidelines
 
-In the project directory, you can run:
-
-### `npm start`
-
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
-
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
-
-### `npm test`
+## Features
+Loan Risk Assessment API built with FastAPI that accepts applicant financial details and returns risk score and approval probability.
+Automated Risk Score Calculation using income, debt, and credit score to determine overall financial risk.
+Approval Chance Estimation that converts risk score into a clear percentage for easier understanding.
+RAG-based Explanation Engine that retrieves relevant policy context using ChromaDB and generates explanations via Groq.
+Document Embedding Pipeline that processes text and PDF policy documents and stores them as vector embeddings.
+Context-aware Decision Explanations that explain why a loan may be approved or rejected, highlighting key factors and referencing source documents.
+Frontend User Interface (React) that allows users to input financial details and view results interactively.
+Real-time API Integration between frontend and backend using HTTP requests.
+CORS-enabled Backend to allow secure communication between frontend and backend during development.
+Swagger API Documentation automatically generated at /docs for testing and debugging endpoints.
+## Install and run instructions
 
 Launches the test runner in the interactive watch mode.\
 See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
 
-### `npm run build`
+## Tech stack
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+### Programming Languages
+Python (backend logic and AI processing)
+JavaScript (frontend development)
+### Frameworks & Libraries
+FastAPI (backend API development)
+React.js (frontend user interface)
+Uvicorn (ASGI server for running FastAPI)
+Pandas (data handling and processing)
+### Databases & Storage
+ChromaDB (for storing and retrieving document embeddings)
+Local file storage (CSV dataset, documents, and vectorstore)
+### AI / ML Components
+Sentence Transformers (all-MiniLM-L6-v2) for text embeddings
+Retrieval-Augmented Generation (RAG) pipeline
+Groq LLM (LLaMA 3 model) for generating explanations
+### APIs & Tools
+Groq API for LLM inference
+Python Dotenv for environment variable management
+PyPDF for extracting text from PDF documents
+### Cloud / Deployment 
+Render (backend deployment)
+Vercel (frontend deployment)
+### Development Tools
+Git & GitHub (version control)
+Visual Studio Code (development environment)
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
 
