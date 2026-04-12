@@ -17,9 +17,36 @@ The project is an AI-powered loan risk assessment and explanation system that ev
 * Swagger API Documentation automatically generated at /docs for testing and debugging endpoints.
 ## Install and run instructions
 
- Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### Prerequisites
 
+Make sure you have installed:
+
+* Node.js (v16 or above)
+* Python (v3.8 or above)
+* pip (Python package manager)
+
+### Backend Setup
+1. Navigate to backend folder
+cd backend
+2. Create virtual environment
+python -m venv venv
+3. Activate virtual environment
+* On Windows:
+ venv\Scripts\activate
+* On Mac/Linux:
+source venv/bin/activate
+4. Install dependencies
+pip install -r requirements.txt
+5. Run backend server
+python uvicorn main:app --reload
+
+### Frontend Setup
+1. Go to project root
+cd ..
+2. Install dependencies
+npm install
+3. Start frontend
+npm start
 ## Tech stack
 
 ### Programming Languages
@@ -48,7 +75,6 @@ See the section about [running tests](https://facebook.github.io/create-react-ap
 1. Git & GitHub (version control)
 2. Visual Studio Code (development environment)
 
-### How to use it 
 ## How to Use
 
 ### Customer Dashboard
