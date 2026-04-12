@@ -10,11 +10,17 @@ app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.middleware("http")
+async def log_requests(request, call_next):
+    print(f"[LOG] {request.method} {request.url.path}")
+    response = await call_next(request)
+    return response
 
 class CustomerRequest(BaseModel):
     income: float
