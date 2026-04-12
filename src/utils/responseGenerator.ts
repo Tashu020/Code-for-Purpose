@@ -80,7 +80,7 @@ export function generateResponse(intent: string, result: any, entities: any): st
 
   if (result.summary) {
     const s = result.summary;
-    return `>> GENERAL_INTEL\n\n${s.total} applications on record. ${s.approvalRate}% approval rate.\nTop rejection driver: ${s.topRejectionReason}\n\nTry: "Which region has highest risk?" or "Give me a weekly summary."`;
+    return `>> GENERAL_INTEL\n\n${s.total} applications on record. ${s.approvalRate}% approval rate.\nTop rejection driver: ${s.topRejectionReason}"`;
   }
 
   return `[ UNKNOWN INTENT ] Could not parse query. Try asking about a specific applicant, region, or request a summary.`;
